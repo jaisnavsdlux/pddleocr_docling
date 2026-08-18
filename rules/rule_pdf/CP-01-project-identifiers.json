@@ -1,0 +1,64 @@
+{
+  "id": "CP-01",
+  "name": "Project, BTEE and MBNL Identifier Match",
+  "type": "TYPE_4_PINPOINT",
+  "target_drawing_type": "GA",
+  "source_focus": [
+    "existing drawing PDF title blocks",
+    "proposed GA/DD drawing PDF title blocks",
+    "support evidence from Mail, IBD, SSR and MD Drawing"
+  ],
+  "keywords": [
+    "project no",
+    "project number",
+    "btee",
+    "mbnl",
+    "site reference",
+    "drawing number"
+  ],
+  "identifier_fields": [
+    {
+      "field": "project_no",
+      "patterns": [
+        "project[\\s_]*no[.:]?\\s*([A-Z0-9.\\-]{5,30})",
+        "project[\\s_]*number[\\s:]+([A-Z0-9.\\-]{5,30})"
+      ],
+      "exclude_values": ["NO", "N/A", "TBC"]
+    },
+    {
+      "field": "btee",
+      "patterns": [
+        "btee[\\s_]*(?:no)?[.:]?\\s*([A-Z0-9.\\-]{3,20})"
+      ],
+      "exclude_values": ["NO", "N/A", "TBC"]
+    },
+    {
+      "field": "mbnl",
+      "patterns": [
+        "mbnl[\\s_]*(?:no)?[.:]?\\s*([A-Z0-9.\\-]{3,20})"
+      ],
+      "exclude_values": ["NO", "N/A", "TBC"]
+    }
+  ],
+  "filename_pattern": "([A-Z]{2,6}\\d{4,8})_([A-Z]+\\d+)_(\\d{4,6})_",
+  "filename_field_map": ["ignore", "mbnl", "btee"],
+  "pinpoint_sources": [
+    {
+      "categories": ["existing"],
+      "keywords": ["project", "btee", "mbnl", "site"]
+    },
+    {
+      "categories": ["proposed"],
+      "keywords": ["project", "btee", "mbnl", "site"]
+    },
+    {
+      "categories": ["support"],
+      "keywords": ["mail", "ibd", "ssr", "md drawing", "project", "btee", "mbnl"]
+    }
+  ],
+  "pinpoint_limit": 12,
+  "char_budget": 6500,
+  "description": "Confirm that the proposed drawing package carries the same Project No, BTEE No and MBNL No as the existing drawing/support evidence. Existing and proposed matching is sufficient when all three identifiers are visible and consistent.",
+  "pass_criteria": "PASS when Project No, BTEE No and MBNL No extracted from proposed evidence match the corresponding existing or support evidence. FAIL when any extracted identifier conflicts. INCONCLUSIVE when one or more required identifiers cannot be extracted from both sides.",
+  "method_instructions": "Use identifier_fields patterns to extract values from all page texts and filenames (filename_pattern + filename_field_map). Group extracted values by category (existing, proposed, support). For each field, check that proposed values intersect with existing or support values after normalisation. Pass extracted evidence table to LLM for final verdict."
+}

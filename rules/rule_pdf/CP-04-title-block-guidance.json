@@ -1,0 +1,96 @@
+{
+  "id": "CP-04",
+  "name": "Title Block and Drawing Register Compliance",
+  "type": "TYPE_4_PINPOINT",
+  "target_drawing_type": "GA",
+  "source_focus": [
+    "proposed GA/DD drawing title blocks — ALL pages",
+    "proposed GA/DD drawing register / index pages — ALL rows",
+    "UK-DE-PRO-0036 - CAD Drawing Numbers Allocation support guidance"
+  ],
+  "keywords": [
+    "sheet name",
+    "sheet no",
+    "sheet number",
+    "status",
+    "proposed",
+    "construction",
+    "operator",
+    "BTEE LTD",
+    "Vodafone",
+    "VMO2 LTD",
+    "drawing register",
+    "drawing no",
+    "drawing number",
+    "UK-DE-PRO-0036",
+    "CAD Drawing Numbers Allocation",
+    "revision",
+    "description",
+    "issue"
+  ],
+  "pinpoint_sources": [
+    {
+      "categories": ["proposed"],
+      "keywords": [
+        "sheet", "status", "operator", "drawing", "proposed", "construction",
+        "drawing register", "drawing no", "revision", "description", "issue",
+        "BTEE LTD", "Vodafone", "VMO2 LTD"
+      ],
+      "document_scope": "ALL proposed PDF files — both GA and DD — ALL pages"
+    },
+    {
+      "categories": ["support"],
+      "keywords": [
+        "UK-DE-PRO-0036", "CAD Drawing Numbers Allocation",
+        "sheet", "operator", "drawing number", "format", "allocation"
+      ],
+      "document_scope": "UK-DE-PRO-0036 guidance document"
+    }
+  ],
+
+  "drawing_register_signals": [
+    "DRAWING REGISTER",
+    "DRAWING NO",
+    "DRAWING NUMBER",
+    "DRAWING NAME",
+    "SHEET NAME",
+    "SHEET NO",
+    "SHEET NUMBER",
+    "REV",
+    "STATUS",
+    "DESCRIPTION",
+    "ISSUE",
+    "REVISION"
+  ],
+  "drawing_register_density_threshold": 4,
+
+  "content_page_anchor_keywords": [
+    "SITE PLAN", "ELEVATION", "CABIN LAYOUT", "TOWER PLAN", "ROUTE PLAN",
+    "RING HEADFRAME", "DETAIL", "ICNIRP", "ACCESS PLAN", "LEASE PLAN",
+    "SIGNAGE", "FEEDER", "LIGHTNING", "ELECTRICAL", "DROP ZONE",
+    "GPS", "AIRI", "ERS", "BOB", "COOLING", "POWER"
+  ],
+
+  "accepted_operators": ["BTEE LTD", "BTEE", "VODAFONE", "VMO2 LTD", "VMO2", "H3G", "CELLNEX", "CELLNEX UK", "CORNERSTONE", "ARQIVA"],
+  "accepted_statuses": ["PROPOSED", "CONSTRUCTION", "EXISTING", "PLANNING", "FOR INFORMATION", "ISSUED FOR PLANNING", "ISSUED FOR CONSTRUCTION", "DETAILED DESIGN"],
+
+  "validation_targets": {
+    "drawing_register_pages": {
+      "description": "Index/register pages whose primary content is a table of drawing numbers and names. Extract EVERY row: drawing number + drawing name. Validate EVERY row's drawing number against UK-DE-PRO-0036 format.",
+      "required_row_fields": ["drawing_no", "drawing_name", "revision", "status"],
+      "validate_all_rows": true
+    },
+    "content_page_title_blocks": {
+      "description": "Every content drawing page title block. Extract sheet name, sheet number, status, operator. Validate each against UK-DE-PRO-0036 guidance. Cross-check sheet number and name against drawing register rows.",
+      "required_fields": ["sheet_name", "sheet_no", "status", "operator"],
+      "validate_all_pages": true
+    }
+  },
+
+  "pinpoint_limit": 50,
+  "char_budget": 20000,
+
+  "description": "Check ALL proposed drawing title blocks and ALL drawing register / index page rows in ALL proposed GA and DD PDFs against Cellnex drawing guidance (UK-DE-PRO-0036). Validate that drawing numbers follow the UK-DE-PRO-0036 allocation format, sheet titles match between drawing index tables and individual sheet title blocks, and status/operator align with the project design issue stage.",
+  "pass_criteria": "PASS when proposed title-block sheet names and drawing numbers comply with UK-DE-PRO-0036 guidance and match the Drawing Register index rows across GA and DD files. FAIL when drawing numbers or sheet names conflict with the register or UK-DE-PRO-0036 guidance. INCONCLUSIVE when title-block or guidance evidence cannot be read.",
+  "method_instructions": "Step 1 — Read UK-DE-PRO-0036 guidance document and all proposed drawing register tables. Step 2 — Extract drawing numbers, sheet names, revisions, and status from the drawing register. Step 3 — Compare each content page's title block drawing number and sheet title against the Drawing Register and UK-DE-PRO-0036 category number allocations. Step 4 — Check that statuses (e.g. PLANNING, PROPOSED, CONSTRUCTION) and operators (e.g. BTEE, CELLNEX, VODAFONE) are valid and consistent. Step 5 — Reason over any minor formatting differences and provide a clear, factual verdict."
+}

@@ -1,0 +1,110 @@
+{
+  "id": "CP-05",
+  "name": "Feint Note Presence on Non-Schedule / Non-Index Sheets",
+  "type": "TYPE_1_STRING_LM_CONFIRM",
+  "target_drawing_type": "GA",
+  "evidence_mode": true,
+  "source_focus": [
+    "proposed GA/DD drawing PDFs only",
+    "all non-schedule, non-schematic, non-index sheets"
+  ],
+  "keywords": [
+    "feint",
+    "for information",
+    "not to scale",
+    "do not scale",
+    "background",
+    "checking purposes",
+    "unapproved"
+  ],
+  "required_strings": [
+    "FEINT",
+    "FOR INFORMATION",
+    "DO NOT SCALE",
+    "NOT TO SCALE",
+    "CHECKING PURPOSES",
+    "UNAPPROVED",
+    "BACKGROUND"
+  ],
+  "match_mode": "any",
+  "string_scope": {
+    "categories": ["proposed"],
+    "require_on_each_page": true,
+    "exclude_sheet_types": ["schedule", "schematic"]
+  },
+
+  "excluded_files_exact": [
+    "UKAN000050_MD.pdf",
+    "UKAN000050_02_200_G0002.pdf"
+  ],
+
+  "scoped_sheet_names": [
+    "ACCESS PLAN",
+    "LEASE PLAN",
+    "FIXIT'S & PROJECT DEPENDENCIES",
+    "SIGNAGE PLAN",
+    "SITE PLAN",
+    "ELEVATION",
+    "PROPOSED SITE PLAN",
+    "PROPOSED ELEVATION",
+    "TOWER PLAN",
+    "TOWER SPLAY PLAN",
+    "FEEDER & FIBRE ROUTE PLAN",
+    "CABIN LAYOUT",
+    "ICNIRP PLAN",
+    "ICNIRP ELEVATION",
+    "RING HEADFRAME PLAN DETAIL",
+    "RING HEADFRAME ELEVATION DETAIL",
+    "GPS FIXING DETAIL",
+    "AIRI CABINET DETAIL",
+    "ERS MOUNTING DETAIL",
+    "BOB FIXING DETAIL",
+    "FEEDER BRACKET DETAIL",
+    "CONSTRUCTION NOTES",
+    "POWER LIGHTNING PROTECTION",
+    "LIGHTNING PROTECTION NOTES",
+    "ELECTRICAL NOTES",
+    "DROP ZONE PLAN"
+  ],
+
+  "excluded_sheet_name_patterns": [
+    "DRAWING REGISTER",
+    "DRAWING NO",
+    "SCHEDULE",
+    "SCHEMATIC",
+    "COOLING CALCULATOR",
+    "ELECTRICAL REPORT",
+    "SIGNAGE KEY"
+  ],
+
+  "index_page_signals": [
+    "DRAWING REGISTER",
+    "DRAWING NO",
+    "DRAWING NUMBER",
+    "DRAWING NAME",
+    "SHEET NAME",
+    "SHEET NO",
+    "SHEET NUMBER",
+    "REV",
+    "STATUS",
+    "DESCRIPTION",
+    "ISSUE",
+    "REVISION"
+  ],
+  "index_page_signal_threshold": 4,
+
+  "content_page_anchor_keywords": [
+    "SITE PLAN", "ELEVATION", "CABIN LAYOUT", "TOWER PLAN",
+    "ROUTE PLAN", "RING HEADFRAME", "DETAIL", "ICNIRP",
+    "ACCESS PLAN", "LEASE PLAN", "SIGNAGE", "FEEDER",
+    "LIGHTNING", "ELECTRICAL NOTES", "DROP ZONE", "GPS", "AIRI",
+    "ERS", "BOB", "POWER"
+  ],
+
+  "pinpoint_limit": 50,
+  "char_budget": 18000,
+
+  "description": "Every proposed drawing sheet (GA and DD PDFs only — UKAN000050_MD.pdf and UKAN000050_02_200_G0002.pdf are excluded entirely) must carry a feint/background/information note. Excluded page types: (1) pages whose sheet_type is 'schedule' or 'schematic', (2) Drawing Register / Index pages — pages that contain >= index_page_signal_threshold of the index_page_signals AND do not contain any content_page_anchor_keywords, (3) pages matching excluded_sheet_name_patterns (COOLING CALCULATOR, ELECTRICAL REPORT, SIGNAGE KEY, SCHEDULE, SCHEMATIC). The feint note must appear on ALL other pages matching scoped_sheet_names. Check every page individually and report file + page number for any missing.",
+  "pass_criteria": "PASS when every scoped proposed non-excluded page in the scoped GA/DD PDFs contains at least one of the required feint note strings. FAIL when any scoped non-excluded page is missing the note. INCONCLUSIVE when no scoped pages can be read.",
+  "method_instructions": "Step 1 — Skip any file whose name matches excluded_files_exact (UKAN000050_MD.pdf, UKAN000050_02_200_G0002.pdf). Step 2 — For each remaining proposed PDF page: (a) detect index/register pages: if >= index_page_signal_threshold of index_page_signals are present AND no content_page_anchor_keywords are present → exclude page. (b) detect schedule/schematic: if SCHEDULE or SCHEMATIC appears as a prominent heading WITHOUT any content_page_anchor_keyword → exclude. (c) skip pages matching excluded_sheet_name_patterns. (d) skip pages NOT matching any entry in scoped_sheet_names. (e) All remaining pages are in scope. Step 3 — For each in-scope page check for ANY of required_strings. Step 4 — FAIL if any in-scope page is missing all required_strings. Report exact file name and page number for every failure."
+}

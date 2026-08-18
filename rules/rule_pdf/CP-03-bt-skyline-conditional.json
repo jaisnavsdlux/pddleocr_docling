@@ -1,0 +1,34 @@
+{
+  "id": "CP-03",
+  "name": "BT Skyline Conditional Requirement",
+  "type": "TYPE_2_RULE",
+  "target_drawing_type": "GA",
+  "evidence_mode": true,
+  "source_focus": [
+    "site name in proposed/existing drawings",
+    "Mail support evidence",
+    "MBNL Site Tracker support evidence"
+  ],
+  "keywords": [
+    "site name",
+    "site",
+    "bt skyline",
+    "ATE",
+    "TE",
+    "MBNL Site Tracker"
+  ],
+  "site_name_patterns": [
+    "site[\\s_]*name[\\s:]+([A-Z][A-Z0-9\\s\\(\\)\\-\\.]{2,35})",
+    "site[\\s_]*code[\\s:]+([A-Z][A-Z0-9\\s\\(\\)\\-\\.]{2,35})",
+    "site[\\s:]+([A-Z][A-Z0-9 ]{3,30})(?:\\n|,|\\|)"
+  ],
+  "site_name_strip_trailing": "\\s*\\([^)]*\\)\\s*$",
+  "trigger_suffixes": ["ATE", "TE"],
+  "evidence_patterns": [
+    "(?:bt[\\s]*)?skyline[\\s#:\\-]*([A-Z0-9]+)"
+  ],
+  "evidence_label": "BT Skyline number",
+  "description": "Determine whether the site name ends with any of the trigger_suffixes. If it does, evidence matching the evidence_patterns is required; otherwise the checkpoint is not applicable and should pass with a reason.",
+  "pass_criteria": "PASS when the site name does not end with any trigger_suffix, or when it does and evidence matching evidence_patterns is present. FAIL when the site name ends with a trigger_suffix and no matching evidence is found. INCONCLUSIVE when the site name cannot be determined.",
+  "method_instructions": "Extract site name using site_name_patterns. Normalise by stripping site_name_strip_trailing and trimming punctuation. Check if the normalised name ends with any value in trigger_suffixes. If triggered, search all chunks for evidence_patterns. Pass extracted evidence and trigger result to LLM for final verdict."
+}

@@ -1,0 +1,127 @@
+{
+  "id": "CP-06",
+  "name": "Proposed Change Annotation Boxing on Drawing Pages",
+  "type": "TYPE_3_GEOMETRY",
+  "target_drawing_type": "GA",
+
+  "source_focus": [
+    "UKAN000050_ANT229_10023_NA_G0002_BTEE_EEVS_DD_B.pdf — scoped pages only",
+    "UKAN000050_ANT229_10023_NA_MD001_BTEE_EEVS_GA_A.pdf — scoped pages only"
+  ],
+
+  "scoped_files": {
+    "UKAN000050_ANT229_10023_NA_G0002_BTEE_EEVS_DD_B.pdf": {
+      "label": "DD file",
+      "scoped_sheet_names": [
+        "ACCESS PLAN",
+        "LEASE PLAN",
+        "SIGNAGE PLAN",
+        "SITE PLAN",
+        "ELEVATION",
+        "PROPOSED SITE PLAN",
+        "PROPOSED ELEVATION",
+        "TOWER PLAN",
+        "TOWER SPLAY PLAN",
+        "FEEDER & FIBRE ROUTE PLAN",
+        "CABIN LAYOUT",
+        "ICNIRP PLAN",
+        "ICNIRP ELEVATION",
+        "RING HEADFRAME PLAN DETAIL",
+        "RING HEADFRAME ELEVATION DETAIL",
+        "GPS FIXING DETAIL",
+        "AIRI CABINET DETAIL",
+        "ERS MOUNTING DETAIL",
+        "BOB FIXING DETAIL",
+        "FEEDER BRACKET DETAIL",
+        "POWER LIGHTNING PROTECTION"
+      ],
+      "notes": "RING HEADFRAME PLAN DETAIL and RING HEADFRAME ELEVATION DETAIL pages use label IDs (e.g. PFC-01) referenced by a proposed takeoff table on the same or adjacent page — these label callout IDs do NOT require boxing. Check all other change annotation text on ALL listed pages."
+    },
+    "UKAN000050_ANT229_10023_NA_MD001_BTEE_EEVS_GA_A.pdf": {
+      "label": "GA file",
+      "scoped_sheet_names": [
+        "ICNIRP ELEVATION",
+        "ICNIRP PLAN",
+        "TOWER PLAN",
+        "ELEVATION",
+        "CABIN LAYOUT",
+        "SITE PLAN"
+      ],
+      "notes": "Only these six sheet pages are in scope for the GA file. On these pages check if PROPOSED/change annotation keywords appear outside a drawn box. If the keyword is a caption label for an image, diagram, or table cell (i.e. a caption to a drawn element) it is acceptable unboxed. Only standalone change-status labels that should be boxed but are not are a FAIL."
+    }
+  },
+
+  "excluded_files": [
+    "UKAN000050_MD.pdf",
+    "UKAN000050_02_200_G0002.pdf"
+  ],
+
+  "keywords": [
+    "proposed", "removal", "upgrade", "relocate", "replace",
+    "site plan", "cabin layout", "elevation", "tower plan",
+    "route plan", "ring headframe", "detail"
+  ],
+
+  "change_single_tokens": [
+    "PROPOSED", "REMOVAL", "REMOVE", "REMOVED", "UPGRADE", "UPGRADED",
+    "NEW", "RELOCATE", "RELOCATED", "INSTALL", "INSTALLED",
+    "DEMOLISH", "DEMOLISHED", "DECOMMISSION", "DECOMMISSIONED",
+    "CONSTRUCT", "MODIFY", "MODIFIED", "REPLACE", "REPLACED"
+  ],
+  "change_phrases": [
+    "TO BE REMOVED", "TO BE UPGRADED", "TO BE RELOCATED", "TO BE REPLACED",
+    "TO BE DECOMMISSIONED", "TO BE DEMOLISHED", "TO BE INSTALLED",
+    "NEW INSTALLATION", "NEW EQUIPMENT", "NEW STRUCTURE", "NEW MAST",
+    "NEW ANTENNA", "NEW CABINET", "NEW MONOPOLE", "NEW STEELWORK",
+    "PROPOSED WORKS", "PROPOSED EQUIPMENT", "PROPOSED ANTENNA",
+    "PROPOSED INSTALLATION", "PROPOSED STRUCTURE", "PROPOSED CABINET",
+    "PROPOSED MAST", "PROPOSED REMOVAL"
+  ],
+  "exclude_line_words": [
+    "FEINT", "UNAPPROVED", "CHECKING", "PURPOSES", "MANUFACTURING",
+    "COPYRIGHT", "REVISION", "RESERVED", "APPLICATIONS", "INFORMATION",
+    "SEPARATE", "STATUS", "DRAWING", "PROJECT", "CLIENT", "DATE",
+    "SHEET", "SCALE", "OPERATOR", "REGISTER"
+  ],
+
+  "label_id_patterns": [
+    "^[A-Z]{1,5}-\\d{1,3}$",
+    "^[A-Z]{1,5}\\d{1,3}$",
+    "^\\d{1,3}[A-Z]{1,5}$"
+  ],
+  "proposed_takeoff_table_signals": [
+    "PROPOSED TAKEOFF",
+    "TAKEOFF TABLE",
+    "PROPOSED TABLE",
+    "TAKE-OFF",
+    "ANTENNA SCHEDULE",
+    "EQUIPMENT SCHEDULE",
+    "PROPOSED SCHEDULE",
+    "KEY",
+    "LEGEND"
+  ],
+
+  "caption_exempt_context_signals": [
+    "CAPTION", "FIG", "FIGURE", "IMAGE", "PHOTO", "PHOTOGRAPH",
+    "DIAGRAM", "ILLUSTRATION", "NOTE", "TABLE", "SCHEDULE",
+    "LEGEND", "KEY", "SEE DRAWING", "REFER TO", "AS SHOWN"
+  ],
+
+  "tb_margin_ratio": 0.08,
+  "legend_density_threshold": 3,
+  "legend_density_radius_pt": 40,
+  "boxing_margin_pt": 15,
+  "page_span_exclusion_ratio": 0.95,
+
+  "drawing_page_keywords": [
+    "SITE PLAN", "CABIN LAYOUT", "CABINET LAYOUT", "ELEVATION",
+    "ELEVATION PLAN", "TOWER PLAN", "ROUTE PLAN", "RING HEADFRAME PLAN",
+    "DETAIL", "DETAILED DESIGN", "ANTENNA LAYOUT", "EQUIPMENT LAYOUT",
+    "FEEDER", "ICNIRP", "ACCESS PLAN", "LEASE PLAN", "SIGNAGE",
+    "GPS", "AIRI", "ERS", "BOB", "POWER LIGHTNING"
+  ],
+
+  "description": "Check ONLY the two scoped files and ONLY the listed pages within each. For UKAN000050_ANT229_10023_NA_G0002_BTEE_EEVS_DD_B.pdf (DD): check all listed drawing pages. For UKAN000050_ANT229_10023_NA_MD001_BTEE_EEVS_GA_A.pdf (GA): check only the six listed pages (ICNIRP ELEVATION, ICNIRP PLAN, TOWER PLAN, ELEVATION, CABIN LAYOUT, SITE PLAN). All other files (UKAN000050_MD.pdf, UKAN000050_02_200_G0002.pdf) are completely excluded. Change annotation tokens (PROPOSED, REMOVAL, etc.) or phrases must be enclosed in a drawn vector box on scoped pages. Exceptions: (1) label IDs matching label_id_patterns that are callout references to a proposed takeoff table/key on the same page — these do NOT require boxing. (2) On GA scoped pages: if the annotation keyword appears as a caption to an image, diagram or table cell (context contains caption_exempt_context_signals words nearby) — acceptable unboxed. Only standalone change-status annotations that should be boxed but are not constitute a FAIL.",
+  "pass_criteria": "PASS when all scoped change annotations on the listed pages of the two scoped files have box geometry, or are confirmed label-ID callouts referencing a takeoff/key table, or are captions to drawn elements. FAIL when any unexempted change annotation on a scoped page lacks box geometry. INCONCLUSIVE when the scoped pages cannot be read.",
+  "method_instructions": "Step 1 — Filter to only scoped_files; skip all excluded_files and any file not in scoped_files. Step 2 — For each scoped file: identify the page numbers that correspond to the scoped_sheet_names by reading the page content headers/title blocks. Only process those pages. Step 3 — For each scoped page: (a) apply tb_margin_ratio exclusion zone; (b) apply exclude_line_words header/legend-line detection; (c) apply legend_density_threshold cluster detection; (d) for each surviving change annotation token or phrase: check label_id_patterns — if it matches AND the page contains a proposed_takeoff_table_signals block then exclude as a table-captioned callout; (e) for GA scoped pages additionally check caption_exempt_context_signals within 50pt radius of the annotation — if nearby words match, exclude as a diagram/image caption; (f) for remaining annotations check vector rect enclosure or four surrounding line segments. Step 4 — Report every unexempted unboxed annotation with file name, page number, text, and bbox."
+}

@@ -1,0 +1,32 @@
+{
+  "id": "CP-02",
+  "name": "Design Compliance Standard Note Present",
+  "type": "TYPE_1_STRING",
+  "target_drawing_type": "GA",
+  "evidence_mode": true,
+  "source_focus": [
+    "proposed GA/DD drawing PDFs",
+    "Prox5 Report support evidence"
+  ],
+  "keywords": [
+    "design complies",
+    "standard",
+    "standards",
+    "complies",
+    "prox5"
+  ],
+  "required_strings": [
+    "DESIGN COMPLIES",
+    "COMPLIES",
+    "STANDARD"
+  ],
+  "match_mode": "any",
+  "string_scope": {
+    "categories": ["proposed"],
+    "page_keywords": ["project", "design", "standard", "complies"],
+    "exclude_sheet_types": ["schedule"]
+  },
+  "description": "Check that the proposed drawing package includes the design compliance standard note. The Prox5 Report is support evidence for the expected standard/source, but the required note must be present in the proposed files.",
+  "pass_criteria": "PASS when the proposed drawing evidence contains a design compliance/standard note. FAIL when proposed evidence is available but the note cannot be found. INCONCLUSIVE when no proposed page text is available for this scope.",
+  "method_instructions": "Run as a deterministic text-presence check against proposed pages. Do not use broad RAG retrieval. Cite the file/page where the note was found or missing."
+}

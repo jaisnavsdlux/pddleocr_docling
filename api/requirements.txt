@@ -1,0 +1,46 @@
+# =============================================================================
+# Strelza — Universal Telecom CAD & Drawing Perception Engine
+# Neuro-Symbolic LangGraph Architecture
+# =============================================================================
+# Python 3.11+  |  CPU-only  |  16 GB RAM target
+# REMOVED: torch, torchvision, transformers, pytesseract, sentencepiece,
+#          huggingface_hub, layoutlmv3, tesseract
+# =============================================================================
+
+# ── Core web server ──────────────────────────────────────────────────────────
+flask>=3.0.0
+flask-cors>=4.0.0
+
+# ── PDF vector stream extraction ─────────────────────────────────────────────
+pymupdf>=1.24.0          # fitz — PDF vector stream, 150/300 DPI renders
+pdfplumber>=0.11.0       # vector rect/line geometry for boxing checks
+
+# ── CAD DWG/DXF ──────────────────────────────────────────────────────────────
+ezdxf>=1.3.0             # DXF parsing after ODAFileConverter conversion
+
+# ── Multi-angle deep OCR (PaddleOCR PP-OCRv4 ONNX, CPU) ─────────────────────
+paddlepaddle==3.0.0      # CPU-only paddle runtime
+paddleocr>=2.9.0         # PP-OCRv4 mobile ONNX; DBNet++ + SVTR/CRNN
+
+# ── Table reconstruction (Docling / TableFormer) ─────────────────────────────
+docling>=2.0.0           # TableFormer ONNX runtime for schedule grids
+
+# ── Pydantic DOM schema ───────────────────────────────────────────────────────
+pydantic>=2.7.0
+
+# ── LangGraph orchestration ───────────────────────────────────────────────────
+langgraph>=0.2.0
+langchain-core>=0.3.0
+
+# ── Image processing ──────────────────────────────────────────────────────────
+pillow>=10.3.0
+opencv-python-headless>=4.10.0
+
+# ── PDF report generation ─────────────────────────────────────────────────────
+reportlab>=4.2.0
+
+# ── Utilities ────────────────────────────────────────────────────────────────
+requests>=2.32.0
+psutil>=6.0.0
+python-docx>=1.1.0
+pyyaml>=6.0.2

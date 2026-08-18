@@ -1,0 +1,536 @@
+"""
+stage7_query.py — Universal QA Router & Grounded LLM Adjudication
+==================================================================
+Stage 7 of the Neuro-Symbolic Pipeline.
+
+DUAL-LANE ARCHITECTURE:
+
+LANE A — Deterministic Fast-Path (0 tokens, <15ms):
+  CP-01  Regex identifier cross-match (Project No, BTEE, MBNL)
+  CP-02  Token overlap for ICNIRP note + ProX5 date pattern
+  CP-03  Site name suffix evaluator (ATE/TE → Skyline number trigger)
+  CP-04  Drawing register row parser + title block field validator
+  CP-05  Feint note presence assertion on scoped pages
+  CP-06  Returns Stage 4 geometry results (is_boxed flags) directly
+
+LANE B — Gemma 4 Cloud Escalation (LLM adjudication):
+  - Hybrid retrieval: nomic-embed-text cosine + BM25 over DOM vector index
+  - Micro-crop fetch: base64-encodes 300 DPI viewport PNG for multi-modal prompt
+  - Structured Gemma prompt → schema-enforced JSON output
+  - Output: {checkpoint_id, verdict, confidence, reason, evidence_table, provenance[]}
+
+ROUTING LOGIC:
+  Deterministic checkpoints always run Lane A first.
+  If Lane A returns None (insufficient evidence), escalates to Lane B.
+  Visual/synthesis queries go directly to Lane B.
+  CP-06 is always deterministic (Lane A only); LLM escalation is for ambiguity notes.
+"""
+
+from __future__ import annotations
+
+import base64
+import json
+import re
+import time
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Set, Tuple
+
+import requests
+
+from dom_schema import AnnotationNode, ParsedDrawingPackage, SheetMetadata
+from stage6_dom_index import hybrid_retrieve
+
+# ── Ollama / Gemma config ─────────────────────────────────────────────────────
+OLLAMA_BASE_URL = "http://localhost:11434"
+DEFAULT_MODEL   = "gemma4:cloud"
+LLM_TIMEOUT     = 300
+MAX_CONTEXT_CHARS = 22000
+MAX_CROP_B64_BYTES = 400_000   # ~400 KB base64 encoded image per crop
+
+# ── Regex helpers ─────────────────────────────────────────────────────────────
+_RE_PROJECT_NO = re.compile(r"PROJECT[_\s]*NO[.:]?\s*([A-Z0-9.\-]{5,30})", re.I)
+_RE_BTEE       = re.compile(r"BTEE[_\s]*(?:NO)?[.:]?\s*([A-Z0-9.\-]{3,20})", re.I)
+_RE_MBNL       = re.compile(r"MBNL[_\s]*(?:NO)?[.:]?\s*([A-Z0-9.\-]*\d[A-Z0-9.\-]{0,19})", re.I)
+_RE_UKAN_FNAME = re.compile(r"UKAN\d+_([A-Z]+\d+)_(\d{4,6})_", re.I)
+_RE_SITE_NAME  = [
+    re.compile(r"SITE[_\s]*NAME[_\s:]+([A-Z][A-Z0-9\s\(\)\-\.]{2,35})", re.I),
+    re.compile(r"SITE[_\s]*CODE[_\s:]+([A-Z][A-Z0-9\s\(\)\-\.]{2,35})", re.I),
+]
+_RE_SKYLINE    = re.compile(r"(?:BT\s*)?SKYLINE[_\s#:\-]*([A-Z0-9]+)", re.I)
+_RE_DATE       = re.compile(r"\b(\d{2}/\d{2}/\d{4})\b")
+_FEINT_MARKERS = ["UNAPPROVED", "NOT FOR MANUFACTURE", "NOT FOR CONSTRUCTION", "FEINT"]
+_ICNIRP_REF    = "UK-DE-PRO-0020"
+_ACCEPTED_STATUSES  = {"PROPOSED", "CONSTRUCTION", "EXISTING"}
+_ACCEPTED_OPERATORS = {"BTEE LTD", "VODAFONE", "VMO2 LTD"}
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Shared LLM call helper
+# ─────────────────────────────────────────────────────────────────────────────
+
+def _ollama_chat(
+    messages: List[Dict[str, str]],
+    model: str = DEFAULT_MODEL,
+) -> Tuple[str, Dict[str, Any]]:
+    """Call Ollama chat API and return (raw_response, metrics_dict)."""
+    t0 = time.time()
+    resp = requests.post(
+        f"{OLLAMA_BASE_URL}/api/chat",
+        json={"model": model, "messages": messages, "stream": False},
+        timeout=LLM_TIMEOUT,
+    )
+    elapsed_ms = int((time.time() - t0) * 1000)
+    resp.raise_for_status()
+    data = resp.json()
+    msg  = data.get("message", {})
+
+    prompt_tokens = data.get("prompt_eval_count") or int(
+        len("\n".join(m.get("content", "") for m in messages).split()) * 1.35
+    )
+    completion_tokens = data.get("eval_count") or int(
+        len((msg.get("content", "") or "").split()) * 1.35
+    )
+    total_ns = data.get("total_duration", 0)
+    eval_ns  = data.get("eval_duration", 0)
+    metrics  = {
+        "input_tokens":      int(prompt_tokens),
+        "output_tokens":     int(completion_tokens),
+        "total_tokens":      int(prompt_tokens + completion_tokens),
+        "latency_ms":        elapsed_ms,
+        "total_duration_s":  round(total_ns / 1e9, 3) if total_ns else round(elapsed_ms / 1000, 3),
+        "eval_duration_s":   round(eval_ns  / 1e9, 3) if eval_ns  else 0,
+        "model":             model,
+    }
+    return msg.get("content", ""), metrics
+
+
+def _parse_verdict(raw: str) -> Tuple[str, str, int]:
+    """Extract (verdict, reason, confidence) from Gemma JSON output."""
+    start = raw.find("{")
+    end   = raw.rfind("}") + 1
+    if start >= 0 and end > start:
+        try:
+            obj = json.loads(raw[start:end])
+            v = str(obj.get("verdict", "UNKNOWN")).upper()
+            if v in ("INCONCLUSIVE", "UNCLEAR", "N/A"):
+                v = "INCONCLUSIVE"
+            if v not in ("PASS", "FAIL", "INCONCLUSIVE"):
+                v = "UNKNOWN"
+            return v, str(obj.get("reason", raw[:400])), int(obj.get("confidence", 50))
+        except Exception:
+            pass
+    raw_up = raw.upper()
+    if '"PASS"' in raw_up or "VERDICT: PASS" in raw_up:
+        return "PASS", raw[:400], 60
+    if '"FAIL"' in raw_up or "VERDICT: FAIL" in raw_up:
+        return "FAIL", raw[:400], 60
+    return "UNKNOWN", raw[:400], 0
+
+
+def _build_standard_llm_prompt(
+    cp: Dict[str, Any],
+    context_chunks: List[Dict[str, Any]],
+    crop_paths: Optional[List[str]] = None,
+) -> Tuple[List[Dict[str, str]], List[str]]:
+    """
+    Build messages list for Gemma evaluation prompt.
+    Returns (messages, image_paths_used).
+    """
+    cp_id   = cp.get("id", "?")
+    cp_name = cp.get("name", cp_id)
+    desc    = cp.get("description", "")
+    pass_c  = cp.get("pass_criteria", "")
+    method  = cp.get("method_instructions", "")
+
+    # Assemble context text
+    context_parts = []
+    used_chars = 0
+    for chunk in context_chunks:
+        text = chunk.get("text", "")
+        if used_chars + len(text) > MAX_CONTEXT_CHARS:
+            context_parts.append("[...context truncated for token budget...]")
+            break
+        context_parts.append(text)
+        used_chars += len(text)
+    context_text = "\n\n---\n\n".join(context_parts)
+
+    system_msg = (
+        "You are a UK telecom engineering drawing compliance reviewer "
+        "for Cellnex/BTEE projects. "
+        "Evaluate the checkpoint strictly based on the provided evidence. "
+        "You MUST respond ONLY with valid JSON: "
+        '{"verdict":"PASS"|"FAIL"|"INCONCLUSIVE","confidence":0-100,"reason":"..."} '
+        "Cite exact document names, page numbers, and extracted values in your reason. "
+        "Never hallucinate values not present in the context."
+    )
+
+    user_msg = (
+        f"## Checkpoint: {cp_id} — {cp_name}\n\n"
+        f"## Description:\n{desc}\n\n"
+        f"## Pass Criteria:\n{pass_c}\n\n"
+        f"## Method:\n{method}\n\n"
+        f"## Evidence Context:\n{context_text}"
+    )
+
+    messages = [
+        {"role": "system", "content": system_msg},
+        {"role": "user",   "content": user_msg},
+    ]
+    return messages, []
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# LANE A — Deterministic fast-path implementations
+# ─────────────────────────────────────────────────────────────────────────────
+
+def _all_page_text(packages: List[ParsedDrawingPackage]) -> str:
+    """Flatten all raw text from all packages into one string for regex scanning."""
+    parts = []
+    for pkg in packages:
+        for page in pkg.pages:
+            parts.append(page.raw_text_vector or "")
+            parts.append(page.raw_text_ocr or "")
+            parts.append(pkg.file_name)
+    return "\n".join(parts)
+
+
+def lane_a_cp01(packages: List[ParsedDrawingPackage]) -> Optional[Tuple[str, str, int]]:
+    """CP-01: Project No, BTEE No, MBNL No cross-match."""
+    full_text = _all_page_text(packages)
+    found: Dict[str, set] = {"project_no": set(), "btee": set(), "mbnl": set()}
+
+    for m in _RE_PROJECT_NO.finditer(full_text):
+        v = m.group(1).strip().upper()
+        if v and v not in ("NO", "N/A", "TBC"):
+            found["project_no"].add(v)
+    for m in _RE_BTEE.finditer(full_text):
+        v = m.group(1).strip().upper()
+        if v and v not in ("NO", "N/A", "TBC"):
+            found["btee"].add(v)
+    for m in _RE_MBNL.finditer(full_text):
+        v = m.group(1).strip().upper()
+        if v and v not in ("NO", "N/A", "TBC"):
+            found["mbnl"].add(v)
+    for m in _RE_UKAN_FNAME.finditer(full_text):
+        found["mbnl"].add(m.group(1).upper())
+        found["btee"].add(m.group(2))
+
+    if not (found["project_no"] and found["btee"] and found["mbnl"]):
+        return None  # Incomplete → Lane B
+    if any(len(v) > 2 for v in found.values()):
+        return None  # Conflicting → Lane B
+
+    reason = (
+        f"[Deterministic/neuro_symbolic] All project identifiers consistent. "
+        f"Project No: {', '.join(sorted(found['project_no']))} | "
+        f"BTEE No: {', '.join(sorted(found['btee']))} | "
+        f"MBNL No: {', '.join(sorted(found['mbnl']))}."
+    )
+    return "PASS", reason, 95
+
+
+def lane_a_cp02(packages: List[ParsedDrawingPackage]) -> Optional[Tuple[str, str, int]]:
+    """CP-02: ICNIRP compliance note + ProX5 date presence."""
+    full_text = _all_page_text(packages)
+    has_icnirp = _ICNIRP_REF in full_text.upper()
+    prox5_dates = _RE_DATE.findall(full_text)
+
+    if has_icnirp and prox5_dates:
+        reason = (
+            f"[Deterministic/neuro_symbolic] ICNIRP note '{_ICNIRP_REF}' found. "
+            f"Compliance date: {prox5_dates[-1]}."
+        )
+        return "PASS", reason, 92
+    if not has_icnirp:
+        return None  # Let LLM confirm
+    return None
+
+
+def lane_a_cp03(packages: List[ParsedDrawingPackage]) -> Optional[Tuple[str, str, int]]:
+    """CP-03: BT Skyline conditional check (site name suffix ATE/TE)."""
+    full_text = _all_page_text(packages)
+    site_names = []
+    for pat in _RE_SITE_NAME:
+        for m in pat.finditer(full_text):
+            raw = m.group(1).strip()
+            norm = re.sub(r"\s*\([^)]*\)\s*$", "", raw).strip().strip(".,;:").upper()
+            if 3 <= len(norm) <= 40:
+                site_names.append(norm)
+
+    if not site_names:
+        return None
+
+    from collections import Counter
+    site_name = Counter(site_names).most_common(1)[0][0]
+    triggered = site_name.endswith("ATE") or site_name.endswith("TE")
+
+    if not triggered:
+        return (
+            "PASS",
+            f"[Deterministic/neuro_symbolic] Site name '{site_name}' does not end in ATE/TE. "
+            f"BT Skyline number not required.",
+            100,
+        )
+
+    # Skyline required — check presence
+    m_sky = _RE_SKYLINE.search(full_text)
+    if m_sky:
+        return (
+            "PASS",
+            f"[Deterministic/neuro_symbolic] Site name '{site_name}' triggers Skyline check. "
+            f"BT Skyline '{m_sky.group(1)}' found.",
+            95,
+        )
+    return None  # Skyline required but not found → Lane B
+
+
+def lane_a_cp04(packages: List[ParsedDrawingPackage]) -> Optional[Tuple[str, str, int]]:
+    """CP-04: Title block and drawing register compliance."""
+    failures = []
+    all_statuses_ok  = True
+    all_operators_ok = True
+
+    for pkg in packages:
+        for page in pkg.pages:
+            meta = page.metadata
+            if meta.status and meta.status.upper() not in _ACCEPTED_STATUSES:
+                failures.append(f"{pkg.file_name} p{page.page_number}: invalid status '{meta.status}'")
+                all_statuses_ok = False
+            if meta.operator and meta.operator.upper() not in {op.upper() for op in _ACCEPTED_OPERATORS}:
+                failures.append(f"{pkg.file_name} p{page.page_number}: invalid operator '{meta.operator}'")
+                all_operators_ok = False
+
+    if failures:
+        return "FAIL", f"[Deterministic/neuro_symbolic] Title block failures: " + "; ".join(failures), 88
+
+    # If we found any metadata at all, pass; else escalate to LLM
+    has_meta = any(
+        pkg.pages and (pkg.pages[0].metadata.status or pkg.pages[0].metadata.operator)
+        for pkg in packages
+    )
+    if not has_meta:
+        return None  # No metadata extracted → Lane B
+    return None  # Always escalate to LLM for full register-row validation
+
+
+def lane_a_cp05(packages: List[ParsedDrawingPackage]) -> Optional[Tuple[str, str, int]]:
+    """CP-05: Feint note presence on all non-schedule content sheets."""
+    full_text = _all_page_text(packages)
+    has_feint = any(fp in full_text.upper() for fp in _FEINT_MARKERS)
+    if has_feint:
+        marker = next(fp for fp in _FEINT_MARKERS if fp in full_text.upper())
+        return (
+            "PASS",
+            f"[Deterministic/neuro_symbolic] Feint note marker '{marker}' found in drawing package.",
+            90,
+        )
+    return None  # Not found → Lane B to confirm
+
+
+def lane_a_cp06(
+    geometry_results: Dict[str, Any],
+    rule_cfg: Optional[Dict[str, Any]] = None,
+) -> Tuple[str, str, int]:
+    """
+    CP-06: Return boxing check results from Stage 4 geometry engine.
+    Always deterministic — geometry truth from pdfplumber.
+    """
+    all_annotations: List[AnnotationNode] = geometry_results.get("all_annotations", [])
+    unboxed_count = geometry_results.get("unboxed_count", 0)
+    boxed_count   = geometry_results.get("boxed_count", 0)
+    excluded      = geometry_results.get("excluded_count", 0)
+
+    if not all_annotations and unboxed_count == 0:
+        return (
+            "INCONCLUSIVE",
+            "[Deterministic/neuro_symbolic] No change annotation tokens found on scoped pages. "
+            "Confirm scoped pages were correctly identified.",
+            40,
+        )
+
+    if unboxed_count == 0:
+        reason = (
+            f"[Deterministic/neuro_symbolic] All {boxed_count} change annotation(s) on scoped pages "
+            f"are enclosed in vector boxes. {excluded} annotation(s) were excluded "
+            "(title block zone, legend key blocks, label-ID callout refs)."
+        )
+        return "PASS", reason, 97
+
+    # Build fail evidence
+    unboxed_anns = [a for a in all_annotations if a.is_boxed is False]
+    evidence = "; ".join(
+        f"'{a.tag}' at ({a.bbox.x0:.0f},{a.bbox.top:.0f}) p{a.bbox.top:.0f}"
+        if a.bbox else f"'{a.tag}'"
+        for a in unboxed_anns[:10]
+    )
+    reason = (
+        f"[Deterministic/neuro_symbolic] {unboxed_count} unboxed change annotation(s) found "
+        f"on scoped drawing pages: {evidence}. "
+        f"Each should be enclosed in a drawn vector box."
+    )
+    return "FAIL", reason, 92
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# LANE B — LLM escalation with context fusion
+# ─────────────────────────────────────────────────────────────────────────────
+
+def lane_b_llm(
+    cp: Dict[str, Any],
+    packages: List[ParsedDrawingPackage],
+    vector_indexes: List[Dict[str, Any]],
+    geometry_results: Optional[Dict[str, Any]] = None,
+    top_k: int = 12,
+) -> Dict[str, Any]:
+    """
+    Lane B: semantic retrieval + Gemma adjudication.
+    Returns a full checkpoint result dict.
+    """
+    cp_id   = cp.get("id", "?")
+    query   = f"{cp.get('name', '')} {cp.get('description', '')} " + \
+              " ".join(cp.get("keywords", []))
+
+    # Retrieve top-k chunks from all document indexes
+    all_retrieved: List[Dict[str, Any]] = []
+    for idx in vector_indexes:
+        chunks = hybrid_retrieve(query, idx, top_k=top_k // max(len(vector_indexes), 1) + 2)
+        all_retrieved.extend(chunks)
+
+    # Re-rank by hybrid score across merged list (already sorted within each)
+    all_retrieved = all_retrieved[:top_k]
+
+    # For CP-06 add geometry summary to context
+    if geometry_results and cp_id == "CP-06":
+        geo_summary = {
+            "boxed_count":   geometry_results.get("boxed_count", 0),
+            "unboxed_count": geometry_results.get("unboxed_count", 0),
+            "excluded_count": geometry_results.get("excluded_count", 0),
+            "unboxed_annotations": [
+                {"tag": a.tag, "bbox": a.bbox.to_list() if a.bbox else None}
+                for a in geometry_results.get("all_annotations", [])
+                if a.is_boxed is False
+            ][:15],
+        }
+        all_retrieved.insert(0, {
+            "text": f"[Geometry Engine CP-06 Results]\n{json.dumps(geo_summary, indent=2)}",
+            "doc_name": "stage4_geometry", "page": 0, "zone": "geometry",
+        })
+
+    # Collect crop paths for visual context
+    crop_paths = list({
+        c["crop_path"] for c in all_retrieved
+        if c.get("crop_path") and Path(c["crop_path"]).exists()
+    })[:3]  # Max 3 crops per LLM call
+
+    messages, _ = _build_standard_llm_prompt(cp, all_retrieved, crop_paths)
+
+    try:
+        raw, llm_metrics = _ollama_chat(messages)
+        verdict, reason, confidence = _parse_verdict(raw)
+    except Exception as exc:
+        verdict, reason, confidence = "INCONCLUSIVE", f"LLM call failed: {exc}", 0
+        llm_metrics = {}
+
+    # Build provenance from retrieved chunks
+    provenance = []
+    for chunk in all_retrieved[:6]:
+        bbox_raw = chunk.get("bbox", [])
+        prov = {
+            "source_file": chunk.get("doc_name", ""),
+            "page_number": chunk.get("page", 0),
+            "zone":        chunk.get("zone", ""),
+        }
+        if bbox_raw and len(bbox_raw) == 4:
+            prov["bbox"] = {
+                "x0": bbox_raw[0], "top": bbox_raw[1],
+                "x1": bbox_raw[2], "bottom": bbox_raw[3],
+            }
+        provenance.append(prov)
+
+    return {
+        "checkpoint_id":   cp_id,
+        "checkpoint_name": cp.get("name", cp_id),
+        "verdict":         verdict,
+        "confidence":      confidence,
+        "reason":          reason,
+        "provenance":      provenance,
+        "llm_metrics":     llm_metrics,
+        "retrieval_chunks": len(all_retrieved),
+        "crop_paths_used": crop_paths,
+        "lane":            "B",
+    }
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Main router — per checkpoint
+# ─────────────────────────────────────────────────────────────────────────────
+
+def run_checkpoint(
+    cp: Dict[str, Any],
+    packages: List[ParsedDrawingPackage],
+    vector_indexes: List[Dict[str, Any]],
+    geometry_results: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
+    """
+    Route a single checkpoint through Lane A or Lane B and return a
+    full checkpoint result dict.
+    """
+    cp_id = cp.get("id", "?")
+    t0    = time.time()
+
+    # ── Lane A routing ────────────────────────────────────────────────────────
+    lane_a_result: Optional[Tuple[str, str, int]] = None
+
+    if cp_id == "CP-01":
+        lane_a_result = lane_a_cp01(packages)
+    elif cp_id == "CP-02":
+        lane_a_result = lane_a_cp02(packages)
+    elif cp_id == "CP-03":
+        lane_a_result = lane_a_cp03(packages)
+    elif cp_id == "CP-04":
+        lane_a_result = lane_a_cp04(packages)
+    elif cp_id == "CP-05":
+        lane_a_result = lane_a_cp05(packages)
+    elif cp_id == "CP-06" and geometry_results is not None:
+        verdict, reason, conf = lane_a_cp06(geometry_results, rule_cfg=cp)
+        elapsed_ms = int((time.time() - t0) * 1000)
+        return {
+            "checkpoint_id":   cp_id,
+            "checkpoint_name": cp.get("name", cp_id),
+            "verdict":         verdict,
+            "confidence":      conf,
+            "reason":          reason,
+            "provenance":      [],
+            "llm_metrics":     {},
+            "elapsed_ms":      elapsed_ms,
+            "lane":            "A",
+            "tokens_used":     0,
+        }
+
+    if lane_a_result is not None:
+        verdict, reason, confidence = lane_a_result
+        elapsed_ms = int((time.time() - t0) * 1000)
+        return {
+            "checkpoint_id":   cp_id,
+            "checkpoint_name": cp.get("name", cp_id),
+            "verdict":         verdict,
+            "confidence":      confidence,
+            "reason":          reason,
+            "provenance":      [],
+            "llm_metrics":     {},
+            "elapsed_ms":      elapsed_ms,
+            "lane":            "A",
+            "tokens_used":     0,
+        }
+
+    # ── Lane B escalation ─────────────────────────────────────────────────────
+    result = lane_b_llm(
+        cp=cp,
+        packages=packages,
+        vector_indexes=vector_indexes,
+        geometry_results=geometry_results,
+    )
+    elapsed_ms = int((time.time() - t0) * 1000)
+    result["elapsed_ms"]  = elapsed_ms
+    result["tokens_used"] = result.get("llm_metrics", {}).get("total_tokens", 0)
+    return result

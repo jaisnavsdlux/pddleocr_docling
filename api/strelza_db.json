@@ -1,0 +1,867 @@
+{
+  "users": [
+    {
+      "id": "u-admin",
+      "email": "admin@gmail.com",
+      "password_hash": "admin@1234",
+      "role": "Super Admin"
+    },
+    {
+      "id": "u-eng1",
+      "email": "engineer01@gmail.com",
+      "password_hash": "admin@1234",
+      "role": "Engineer"
+    },
+    {
+      "id": "u-eng2",
+      "email": "engineer02@gmail.com",
+      "password_hash": "admin@1234",
+      "role": "Engineer"
+    },
+    {
+      "id": "u-user1",
+      "email": "user01@gmail.com",
+      "password_hash": "admin@1234",
+      "role": "Admin"
+    }
+  ],
+  "project_assignments": [
+    {
+      "user_id": "u-eng1",
+      "project_id": "1785740492731",
+      "assigned_by": "u-admin"
+    },
+    {
+      "user_id": "u-eng2",
+      "project_id": "1785740859998",
+      "assigned_by": "u-admin"
+    }
+  ],
+  "audit_logs": [
+    {
+      "id": "AUD-1785739972345",
+      "timestamp": "2026-08-03 12:22:52",
+      "user_id": "u-eng1",
+      "role": "Engineer",
+      "project_id": "",
+      "action": "login",
+      "target": "User logged in: engineer01@gmail.com"
+    },
+    {
+      "id": "AUD-1785739977453",
+      "timestamp": "2026-08-03 12:22:57",
+      "user_id": "u-eng1",
+      "role": "Engineer",
+      "project_id": "",
+      "action": "login",
+      "target": "User logged in: engineer01@gmail.com"
+    },
+    {
+      "id": "AUD-1785740484030",
+      "timestamp": "2026-08-03 12:31:24",
+      "user_id": "u-eng1",
+      "role": "Engineer",
+      "project_id": "",
+      "action": "login",
+      "target": "User logged in: engineer01@gmail.com"
+    },
+    {
+      "id": "AUD-1785740492746",
+      "timestamp": "2026-08-03 12:31:32",
+      "user_id": "u-admin",
+      "role": "Super Admin",
+      "project_id": "1785740492731",
+      "action": "create_project",
+      "target": "Created project 1785740492731"
+    },
+    {
+      "id": "AUD-1785740503240",
+      "timestamp": "2026-08-03 12:31:43",
+      "user_id": "u-admin",
+      "role": "Super Admin",
+      "project_id": "",
+      "action": "login",
+      "target": "User logged in: admin@gmail.com"
+    },
+    {
+      "id": "AUD-1785740520666",
+      "timestamp": "2026-08-03 12:32:00",
+      "user_id": "u-eng1",
+      "role": "Engineer",
+      "project_id": "",
+      "action": "login",
+      "target": "User logged in: engineer01@gmail.com"
+    },
+    {
+      "id": "AUD-1785740539273",
+      "timestamp": "2026-08-03 12:32:19",
+      "user_id": "u-admin",
+      "role": "Super Admin",
+      "project_id": "",
+      "action": "login",
+      "target": "User logged in: admin@gmail.com"
+    },
+    {
+      "id": "AUD-1785740831360",
+      "timestamp": "2026-08-03 12:37:11",
+      "user_id": "u-eng1",
+      "role": "Engineer",
+      "project_id": "",
+      "action": "login",
+      "target": "User logged in: engineer01@gmail.com"
+    },
+    {
+      "id": "AUD-1785740839219",
+      "timestamp": "2026-08-03 12:37:19",
+      "user_id": "u-admin",
+      "role": "Super Admin",
+      "project_id": "",
+      "action": "login",
+      "target": "User logged in: admin@gmail.com"
+    },
+    {
+      "id": "AUD-1785740860009",
+      "timestamp": "2026-08-03 12:37:40",
+      "user_id": "u-admin",
+      "role": "Super Admin",
+      "project_id": "1785740859998",
+      "action": "create_project",
+      "target": "Created project 1785740859998"
+    },
+    {
+      "id": "AUD-1785740875303",
+      "timestamp": "2026-08-03 12:37:55",
+      "user_id": "u-admin",
+      "role": "Super Admin",
+      "project_id": "1785740859998",
+      "action": "assign_project",
+      "target": "Assigned user u-eng1 to project 1785740859998"
+    },
+    {
+      "id": "AUD-1785740878554",
+      "timestamp": "2026-08-03 12:37:58",
+      "user_id": "u-admin",
+      "role": "Super Admin",
+      "project_id": "1785740492731",
+      "action": "assign_project",
+      "target": "Assigned user u-eng2 to project 1785740492731"
+    },
+    {
+      "id": "AUD-1785740883599",
+      "timestamp": "2026-08-03 12:38:03",
+      "user_id": "u-admin",
+      "role": "Super Admin",
+      "project_id": "",
+      "action": "change_role",
+      "target": "Changed user01@gmail.com from Engineer to Admin"
+    },
+    {
+      "id": "AUD-1785740887206",
+      "timestamp": "2026-08-03 12:38:07",
+      "user_id": "u-admin",
+      "role": "Super Admin",
+      "project_id": "1785740859998",
+      "action": "assign_project",
+      "target": "Assigned user u-user1 to project 1785740859998"
+    },
+    {
+      "id": "AUD-1785740896728",
+      "timestamp": "2026-08-03 12:38:16",
+      "user_id": "u-admin",
+      "role": "Super Admin",
+      "project_id": "1785740859998",
+      "action": "revoke_project",
+      "target": "Revoked user u-user1 access from project 1785740859998"
+    },
+    {
+      "id": "AUD-1785741023219",
+      "timestamp": "2026-08-03 12:40:23",
+      "user_id": "u-admin",
+      "role": "Super Admin",
+      "project_id": "1785740859998",
+      "action": "revoke_project",
+      "target": "Revoked user u-eng1 access from project 1785740859998"
+    },
+    {
+      "id": "AUD-1785741027204",
+      "timestamp": "2026-08-03 12:40:27",
+      "user_id": "u-admin",
+      "role": "Super Admin",
+      "project_id": "1785740492731",
+      "action": "revoke_project",
+      "target": "Revoked user u-eng2 access from project 1785740492731"
+    },
+    {
+      "id": "AUD-1785741029675",
+      "timestamp": "2026-08-03 12:40:29",
+      "user_id": "u-admin",
+      "role": "Super Admin",
+      "project_id": "1785740492731",
+      "action": "assign_project",
+      "target": "Assigned user u-eng1 to project 1785740492731"
+    },
+    {
+      "id": "AUD-1785741031064",
+      "timestamp": "2026-08-03 12:40:31",
+      "user_id": "u-admin",
+      "role": "Super Admin",
+      "project_id": "1785740859998",
+      "action": "assign_project",
+      "target": "Assigned user u-eng2 to project 1785740859998"
+    },
+    {
+      "id": "AUD-1785741033748",
+      "timestamp": "2026-08-03 12:40:33",
+      "user_id": "u-admin",
+      "role": "Super Admin",
+      "project_id": "",
+      "action": "change_role",
+      "target": "Changed user01@gmail.com from Admin to Admin"
+    },
+    {
+      "id": "AUD-1785741048477",
+      "timestamp": "2026-08-03 12:40:48",
+      "user_id": "u-eng1",
+      "role": "Engineer",
+      "project_id": "",
+      "action": "login",
+      "target": "User logged in: engineer01@gmail.com"
+    },
+    {
+      "id": "AUD-1785741061868",
+      "timestamp": "2026-08-03 12:41:01",
+      "user_id": "u-admin",
+      "role": "Super Admin",
+      "project_id": "",
+      "action": "login",
+      "target": "User logged in: admin@gmail.com"
+    },
+    {
+      "id": "AUD-1785741284856",
+      "timestamp": "2026-08-03 12:44:44",
+      "user_id": "u-eng1",
+      "role": "Engineer",
+      "project_id": "",
+      "action": "login",
+      "target": "User logged in: engineer01@gmail.com"
+    },
+    {
+      "id": "AUD-1785741302448",
+      "timestamp": "2026-08-03 12:45:02",
+      "user_id": "u-admin",
+      "role": "Super Admin",
+      "project_id": "",
+      "action": "login",
+      "target": "User logged in: admin@gmail.com"
+    },
+    {
+      "id": "AUD-1785742814407",
+      "timestamp": "2026-08-03 13:10:14",
+      "user_id": "u-admin",
+      "role": "Super Admin",
+      "project_id": "1785310122570",
+      "action": "delete_project",
+      "target": "Deleted project '1785310122570' (1785310122570)"
+    },
+    {
+      "id": "AUD-1785742816714",
+      "timestamp": "2026-08-03 13:10:16",
+      "user_id": "u-admin",
+      "role": "Super Admin",
+      "project_id": "1785739513122",
+      "action": "delete_project",
+      "target": "Deleted project '1785739513122' (1785739513122)"
+    },
+    {
+      "id": "AUD-1785742838721",
+      "timestamp": "2026-08-03 13:10:38",
+      "user_id": "u-admin",
+      "role": "Super Admin",
+      "project_id": "1785310122570",
+      "action": "rename_project",
+      "target": "Renamed '1785310122570' \u2192 '1'"
+    },
+    {
+      "id": "AUD-1785742841571",
+      "timestamp": "2026-08-03 13:10:41",
+      "user_id": "u-admin",
+      "role": "Super Admin",
+      "project_id": "1785739513122",
+      "action": "rename_project",
+      "target": "Renamed '1785739513122' \u2192 '2'"
+    },
+    {
+      "id": "AUD-1785742844008",
+      "timestamp": "2026-08-03 13:10:44",
+      "user_id": "u-admin",
+      "role": "Super Admin",
+      "project_id": "1785739518439",
+      "action": "rename_project",
+      "target": "Renamed '1785739518439' \u2192 '3'"
+    },
+    {
+      "id": "AUD-1785742846203",
+      "timestamp": "2026-08-03 13:10:46",
+      "user_id": "u-admin",
+      "role": "Super Admin",
+      "project_id": "1785740492731",
+      "action": "rename_project",
+      "target": "Renamed '1785740492731' \u2192 '4'"
+    },
+    {
+      "id": "AUD-1785742852317",
+      "timestamp": "2026-08-03 13:10:52",
+      "user_id": "u-admin",
+      "role": "Super Admin",
+      "project_id": "1785740859998",
+      "action": "rename_project",
+      "target": "Renamed '1785740859998' \u2192 '5'"
+    },
+    {
+      "id": "AUD-1785742872078",
+      "timestamp": "2026-08-03 13:11:12",
+      "user_id": "u-eng1",
+      "role": "Engineer",
+      "project_id": "",
+      "action": "login",
+      "target": "User logged in: engineer01@gmail.com"
+    },
+    {
+      "id": "AUD-1785747008202",
+      "timestamp": "2026-08-03 14:20:08",
+      "user_id": "u-eng2",
+      "role": "Engineer",
+      "project_id": "",
+      "action": "login",
+      "target": "User logged in: engineer02@gmail.com"
+    },
+    {
+      "id": "AUD-1785747017680",
+      "timestamp": "2026-08-03 14:20:17",
+      "user_id": "u-user1",
+      "role": "Admin",
+      "project_id": "",
+      "action": "login",
+      "target": "User logged in: user01@gmail.com"
+    },
+    {
+      "id": "AUD-1785747041089",
+      "timestamp": "2026-08-03 14:20:41",
+      "user_id": "u-admin",
+      "role": "Super Admin",
+      "project_id": "",
+      "action": "login",
+      "target": "User logged in: admin@gmail.com"
+    },
+    {
+      "id": "AUD-1785747859692",
+      "timestamp": "2026-08-03 14:34:19",
+      "user_id": "u-admin",
+      "role": "Super Admin",
+      "project_id": "1785747859354",
+      "action": "create_project",
+      "target": "Created project '6' (1785747859354)"
+    },
+    {
+      "id": "AUD-1785747884953",
+      "timestamp": "2026-08-03 14:34:44",
+      "user_id": "u-admin",
+      "role": "Super Admin",
+      "project_id": "1785747859354",
+      "action": "assign_project",
+      "target": "Assigned user u-eng1 to project 1785747859354"
+    },
+    {
+      "id": "AUD-1785747887302",
+      "timestamp": "2026-08-03 14:34:47",
+      "user_id": "u-admin",
+      "role": "Super Admin",
+      "project_id": "1785747859354",
+      "action": "revoke_project",
+      "target": "Revoked user u-eng1 access from project 1785747859354"
+    },
+    {
+      "id": "AUD-1785747891599",
+      "timestamp": "2026-08-03 14:34:51",
+      "user_id": "u-admin",
+      "role": "Super Admin",
+      "project_id": "",
+      "action": "change_role",
+      "target": "Changed user01@gmail.com from Admin to Admin"
+    },
+    {
+      "id": "AUD-1785747897936",
+      "timestamp": "2026-08-03 14:34:57",
+      "user_id": "u-eng1",
+      "role": "Engineer",
+      "project_id": "",
+      "action": "login",
+      "target": "User logged in: engineer01@gmail.com"
+    },
+    {
+      "id": "AUD-1785753952463",
+      "timestamp": "2026-08-03 16:15:52",
+      "user_id": "u-admin",
+      "role": "Super Admin",
+      "project_id": "",
+      "action": "login",
+      "target": "User logged in: admin@gmail.com"
+    },
+    {
+      "id": "AUD-1786422598356",
+      "timestamp": "2026-08-11 09:59:58",
+      "user_id": "u-admin",
+      "role": "Super Admin",
+      "project_id": "",
+      "action": "login",
+      "target": "User logged in: admin@gmail.com"
+    },
+    {
+      "id": "AUD-1786428168795",
+      "timestamp": "2026-08-11 11:32:48",
+      "user_id": "u-admin",
+      "role": "Super Admin",
+      "project_id": "COL.MOD.UK.0009210 -BT WHITEHEAD (M)",
+      "action": "run_eval",
+      "target": "Report RPT-1786426280797, score: 33%, checkpoints: 6"
+    },
+    {
+      "id": "AUD-1786433286570",
+      "timestamp": "2026-08-11 12:58:06",
+      "user_id": "u-admin",
+      "role": "Super Admin",
+      "project_id": "COL.MOD.UK.0009210 -BT WHITEHEAD (M)",
+      "action": "run_eval",
+      "target": "Report RPT-1786432367841, score: 50%, checkpoints: 6"
+    },
+    {
+      "id": "AUD-1786448533872",
+      "timestamp": "2026-08-11 17:12:13",
+      "user_id": "u-admin",
+      "role": "Super Admin",
+      "project_id": "",
+      "action": "login",
+      "target": "User logged in: admin@gmail.com"
+    },
+    {
+      "id": "AUD-1786449214362",
+      "timestamp": "2026-08-11 17:23:34",
+      "user_id": "u-admin",
+      "role": "Super Admin",
+      "project_id": "COL.MOD.UK.0009210 -BT WHITEHEAD (M)",
+      "action": "run_eval",
+      "target": "Report RPT-1786448576704, score: 67%, checkpoints: 6"
+    },
+    {
+      "id": "AUD-1786515559470",
+      "timestamp": "2026-08-12 11:49:19",
+      "user_id": "u-admin",
+      "role": "Super Admin",
+      "project_id": "COL.MOD.UK.0009210 -BT WHITEHEAD (M)",
+      "action": "run_eval",
+      "target": "Report RPT-1786515464330, score: 67%, checkpoints: 6"
+    },
+    {
+      "id": "AUD-1786596999631",
+      "timestamp": "2026-08-13 10:26:39",
+      "user_id": "u-admin",
+      "role": "Super Admin",
+      "project_id": "",
+      "action": "login",
+      "target": "User logged in: admin@gmail.com"
+    },
+    {
+      "id": "AUD-1786600826357",
+      "timestamp": "2026-08-13 11:30:26",
+      "user_id": "u-admin",
+      "role": "Super Admin",
+      "project_id": "",
+      "action": "login",
+      "target": "User logged in: admin@gmail.com"
+    },
+    {
+      "id": "AUD-1786600905343",
+      "timestamp": "2026-08-13 11:31:45",
+      "user_id": "u-admin",
+      "role": "Super Admin",
+      "project_id": "COL.MOD.UK.0009210 -BT WHITEHEAD (M)",
+      "action": "run_eval",
+      "target": "LayoutLMv3 report RPT-1786600840629, mode: layoutlmv3, pipeline: PDF\u2192render(fitz)\u2192OCR(tesseract)+2Dbbox\u2192LayoutLMv3\u2192token_embeddings\u2192mean_pool, score: 50%, checkpoints: 6"
+    },
+    {
+      "id": "AUD-1786603919994",
+      "timestamp": "2026-08-13 12:21:59",
+      "user_id": "u-admin",
+      "role": "Super Admin",
+      "project_id": "",
+      "action": "login",
+      "target": "User logged in: admin@gmail.com"
+    },
+    {
+      "id": "AUD-1786604000648",
+      "timestamp": "2026-08-13 12:23:20",
+      "user_id": "u-admin",
+      "role": "Super Admin",
+      "project_id": "COL.MOD.UK.0009210 -BT WHITEHEAD (M)",
+      "action": "run_eval",
+      "target": "LayoutLMv3 report RPT-1786603927417, mode: layoutlmv3, pipeline: PDF\u2192render(fitz)\u2192OCR(tesseract)+2Dbbox\u2192LayoutLMv3\u2192token_embeddings\u2192mean_pool, score: 67%, checkpoints: 6"
+    },
+    {
+      "id": "AUD-1786616788388",
+      "timestamp": "2026-08-13 15:56:28",
+      "user_id": "u-admin",
+      "role": "Super Admin",
+      "project_id": "COL.MOD.UK.0009210 -BT WHITEHEAD (M)",
+      "action": "run_eval",
+      "target": "LayoutLMv3 report RPT-1786616624685, mode: layoutlmv3, pipeline: PDF\u2192render(fitz)\u2192OCR(tesseract)+2Dbbox\u2192LayoutLMv3\u2192token_embeddings\u2192mean_pool, score: 67%, checkpoints: 6"
+    },
+    {
+      "id": "AUD-1786638926904",
+      "timestamp": "2026-08-13 22:05:26",
+      "user_id": "u-admin",
+      "role": "Super Admin",
+      "project_id": "COL.MOD.UK.0009210 -BT WHITEHEAD (M)",
+      "action": "run_eval",
+      "target": "LayoutLMv3 report RPT-1786638812697, mode: layoutlmv3, pipeline: PDF\u2192render(fitz)\u2192OCR(tesseract)+2Dbbox\u2192LayoutLMv3\u2192token_embeddings\u2192mean_pool, score: 83%, checkpoints: 6"
+    },
+    {
+      "id": "AUD-1786682212350",
+      "timestamp": "2026-08-14 10:06:52",
+      "user_id": "u-admin",
+      "role": "Super Admin",
+      "project_id": "COL.MOD.UK.0009210 -BT WHITEHEAD (M)",
+      "action": "run_eval",
+      "target": "LayoutLMv3 report RPT-1786682146302, mode: layoutlmv3, pipeline: PDF\u2192render(fitz)\u2192OCR(tesseract)+2Dbbox\u2192LayoutLMv3\u2192token_embeddings\u2192mean_pool, score: 83%, checkpoints: 6"
+    },
+    {
+      "id": "AUD-1786691553840",
+      "timestamp": "2026-08-14 12:42:33",
+      "user_id": "u-admin",
+      "role": "Super Admin",
+      "project_id": "COL.MOD.UK.0009210 -BT WHITEHEAD (M)",
+      "action": "run_eval",
+      "target": "LayoutLMv3 report RPT-1786690223153, mode: layoutlmv3, pipeline: PDF\u2192render(fitz)\u2192OCR(tesseract)+2Dbbox\u2192LayoutLMv3\u2192token_embeddings\u2192mean_pool, score: 67%, checkpoints: 6"
+    },
+    {
+      "id": "AUD-1786693715917",
+      "timestamp": "2026-08-14 13:18:35",
+      "user_id": "u-admin",
+      "role": "Super Admin",
+      "project_id": "COL.MOD.UK.0009210 -BT WHITEHEAD (M)",
+      "action": "run_eval",
+      "target": "LayoutLMv3 report RPT-1786693342518, mode: layoutlmv3, pipeline: PDF\u2192render(fitz)\u2192OCR(tesseract)+2Dbbox\u2192LayoutLMv3\u2192token_embeddings\u2192mean_pool, score: 67%, checkpoints: 6"
+    },
+    {
+      "id": "AUD-1786700158891",
+      "timestamp": "2026-08-14 15:05:58",
+      "user_id": "u-admin",
+      "role": "Super Admin",
+      "project_id": "COL.MOD.UK.0009210 -BT WHITEHEAD (M)",
+      "action": "run_eval",
+      "target": "LayoutLMv3 report RPT-1786699674230, mode: layoutlmv3, pipeline: PDF\u2192render(fitz)\u2192OCR(tesseract)+2Dbbox\u2192LayoutLMv3\u2192token_embeddings\u2192mean_pool, score: 67%, checkpoints: 6"
+    },
+    {
+      "id": "AUD-1786704091635",
+      "timestamp": "2026-08-14 16:11:31",
+      "user_id": "u-admin",
+      "role": "Super Admin",
+      "project_id": "COL.MOD.UK.0009210 -BT WHITEHEAD (M)",
+      "action": "run_eval",
+      "target": "LayoutLMv3 report RPT-1786703655924, mode: layoutlmv3, pipeline: PDF\u2192render(fitz)\u2192OCR(tesseract)+2Dbbox\u2192LayoutLMv3\u2192token_embeddings\u2192mean_pool, score: 83%, checkpoints: 6"
+    },
+    {
+      "id": "AUD-1786706377849",
+      "timestamp": "2026-08-14 16:49:37",
+      "user_id": "u-admin",
+      "role": "Super Admin",
+      "project_id": "COL.MOD.UK.0009210 -BT WHITEHEAD (M)",
+      "action": "run_eval",
+      "target": "LayoutLMv3 report RPT-1786706006027, mode: layoutlmv3, pipeline: PDF\u2192render(fitz)\u2192OCR(tesseract)+2Dbbox\u2192LayoutLMv3\u2192token_embeddings\u2192mean_pool, score: 67%, checkpoints: 6"
+    },
+    {
+      "id": "AUD-1786795515055",
+      "timestamp": "2026-08-15 17:35:15",
+      "user_id": "u-admin",
+      "role": "Super Admin",
+      "project_id": "",
+      "action": "login",
+      "target": "Login: admin@gmail.com"
+    },
+    {
+      "id": "AUD-1786803843479",
+      "timestamp": "2026-08-15 19:54:03",
+      "user_id": "u-admin",
+      "role": "Super Admin",
+      "project_id": "COL.MOD.UK.0009210 -BT WHITEHEAD (M)",
+      "action": "evaluation_complete",
+      "target": "RPT-1786800747185"
+    },
+    {
+      "id": "AUD-1786856588575",
+      "timestamp": "2026-08-16 10:33:08",
+      "user_id": "u-admin",
+      "role": "Super Admin",
+      "project_id": "COL.MOD.UK.0009210 -BT WHITEHEAD (M)",
+      "action": "evaluation_complete",
+      "target": "RPT-1786853180550"
+    },
+    {
+      "id": "AUD-1786863296172",
+      "timestamp": "2026-08-16 12:24:56",
+      "user_id": "u-admin",
+      "role": "Super Admin",
+      "project_id": "COL.MOD.UK.0009210 -BT WHITEHEAD (M)",
+      "action": "evaluation_complete",
+      "target": "RPT-1786859816801"
+    },
+    {
+      "id": "AUD-1786868119571",
+      "timestamp": "2026-08-16 13:45:19",
+      "user_id": "u-admin",
+      "role": "Super Admin",
+      "project_id": "COL.MOD.UK.0009210 -BT WHITEHEAD (M)",
+      "action": "evaluation_complete",
+      "target": "RPT-1786864247217"
+    },
+    {
+      "id": "AUD-1786878176022",
+      "timestamp": "2026-08-16 16:32:56",
+      "user_id": "u-admin",
+      "role": "Super Admin",
+      "project_id": "COL.MOD.UK.0009210 -BT WHITEHEAD (M)",
+      "action": "evaluation_complete",
+      "target": "RPT-1786874011269"
+    },
+    {
+      "id": "AUD-1786896065556",
+      "timestamp": "2026-08-16 21:31:05",
+      "user_id": "u-admin",
+      "role": "Super Admin",
+      "project_id": "COL.MOD.UK.0009210 -BT WHITEHEAD (M)",
+      "action": "evaluation_complete",
+      "target": "RPT-1786891539354"
+    }
+  ],
+  "telemetry_runs": [
+    {
+      "run_id": "RPT-1786426280797",
+      "project_id": "COL.MOD.UK.0009210 -BT WHITEHEAD (M)",
+      "user_id": "u-admin",
+      "timestamp": "2026-08-11 11:32:48",
+      "total_tokens": 53117,
+      "latency_ms": 1397335,
+      "verdict": "FAILED",
+      "checkpoint_count": 6
+    },
+    {
+      "run_id": "RPT-1786432367841",
+      "project_id": "COL.MOD.UK.0009210 -BT WHITEHEAD (M)",
+      "user_id": "u-admin",
+      "timestamp": "2026-08-11 12:58:06",
+      "total_tokens": 59539,
+      "latency_ms": 32512,
+      "verdict": "FAILED",
+      "checkpoint_count": 6
+    },
+    {
+      "run_id": "RPT-1786448576704",
+      "project_id": "COL.MOD.UK.0009210 -BT WHITEHEAD (M)",
+      "user_id": "u-admin",
+      "timestamp": "2026-08-11 17:23:34",
+      "total_tokens": 62046,
+      "latency_ms": 45505,
+      "verdict": "CONDITIONAL",
+      "checkpoint_count": 6
+    },
+    {
+      "run_id": "RPT-1786515464330",
+      "project_id": "COL.MOD.UK.0009210 -BT WHITEHEAD (M)",
+      "user_id": "u-admin",
+      "timestamp": "2026-08-12 11:49:19",
+      "total_tokens": 47086,
+      "latency_ms": 20898,
+      "verdict": "CONDITIONAL",
+      "checkpoint_count": 6
+    },
+    {
+      "run_id": "RPT-1786600840629",
+      "project_id": "COL.MOD.UK.0009210 -BT WHITEHEAD (M)",
+      "user_id": "u-admin",
+      "timestamp": "2026-08-13 11:31:45",
+      "total_tokens": 3069,
+      "latency_ms": 57206,
+      "verdict": "FAILED",
+      "checkpoint_count": 6,
+      "eval_mode": "layoutlmv3",
+      "pipeline": "PDF\u2192render(fitz)\u2192OCR(tesseract)+2Dbbox\u2192LayoutLMv3\u2192token_embeddings\u2192mean_pool"
+    },
+    {
+      "run_id": "RPT-1786603927417",
+      "project_id": "COL.MOD.UK.0009210 -BT WHITEHEAD (M)",
+      "user_id": "u-admin",
+      "timestamp": "2026-08-13 12:23:20",
+      "total_tokens": 13507,
+      "latency_ms": 64272,
+      "verdict": "CONDITIONAL",
+      "checkpoint_count": 6,
+      "eval_mode": "layoutlmv3",
+      "pipeline": "PDF\u2192render(fitz)\u2192OCR(tesseract)+2Dbbox\u2192LayoutLMv3\u2192token_embeddings\u2192mean_pool"
+    },
+    {
+      "run_id": "RPT-1786616624685",
+      "project_id": "COL.MOD.UK.0009210 -BT WHITEHEAD (M)",
+      "user_id": "u-admin",
+      "timestamp": "2026-08-13 15:56:28",
+      "total_tokens": 16142,
+      "latency_ms": 135020,
+      "verdict": "CONDITIONAL",
+      "checkpoint_count": 6,
+      "eval_mode": "layoutlmv3",
+      "pipeline": "PDF\u2192render(fitz)\u2192OCR(tesseract)+2Dbbox\u2192LayoutLMv3\u2192token_embeddings\u2192mean_pool"
+    },
+    {
+      "run_id": "RPT-1786638812697",
+      "project_id": "COL.MOD.UK.0009210 -BT WHITEHEAD (M)",
+      "user_id": "u-admin",
+      "timestamp": "2026-08-13 22:05:26",
+      "total_tokens": 16619,
+      "latency_ms": 92067,
+      "verdict": "CONDITIONAL",
+      "checkpoint_count": 6,
+      "eval_mode": "layoutlmv3",
+      "pipeline": "PDF\u2192render(fitz)\u2192OCR(tesseract)+2Dbbox\u2192LayoutLMv3\u2192token_embeddings\u2192mean_pool"
+    },
+    {
+      "run_id": "RPT-1786682146302",
+      "project_id": "COL.MOD.UK.0009210 -BT WHITEHEAD (M)",
+      "user_id": "u-admin",
+      "timestamp": "2026-08-14 10:06:52",
+      "total_tokens": 18710,
+      "latency_ms": 51552,
+      "verdict": "CONDITIONAL",
+      "checkpoint_count": 6,
+      "eval_mode": "layoutlmv3",
+      "pipeline": "PDF\u2192render(fitz)\u2192OCR(tesseract)+2Dbbox\u2192LayoutLMv3\u2192token_embeddings\u2192mean_pool"
+    },
+    {
+      "run_id": "RPT-1786690223153",
+      "project_id": "COL.MOD.UK.0009210 -BT WHITEHEAD (M)",
+      "user_id": "u-admin",
+      "timestamp": "2026-08-14 12:42:33",
+      "total_tokens": 9578,
+      "latency_ms": 482754,
+      "verdict": "CONDITIONAL",
+      "checkpoint_count": 6,
+      "eval_mode": "layoutlmv3",
+      "pipeline": "PDF\u2192render(fitz)\u2192OCR(tesseract)+2Dbbox\u2192LayoutLMv3\u2192token_embeddings\u2192mean_pool"
+    },
+    {
+      "run_id": "RPT-1786693342518",
+      "project_id": "COL.MOD.UK.0009210 -BT WHITEHEAD (M)",
+      "user_id": "u-admin",
+      "timestamp": "2026-08-14 13:18:35",
+      "total_tokens": 19937,
+      "latency_ms": 348902,
+      "verdict": "CONDITIONAL",
+      "checkpoint_count": 6,
+      "eval_mode": "layoutlmv3",
+      "pipeline": "PDF\u2192render(fitz)\u2192OCR(tesseract)+2Dbbox\u2192LayoutLMv3\u2192token_embeddings\u2192mean_pool"
+    },
+    {
+      "run_id": "RPT-1786699674230",
+      "project_id": "COL.MOD.UK.0009210 -BT WHITEHEAD (M)",
+      "user_id": "u-admin",
+      "timestamp": "2026-08-14 15:05:58",
+      "total_tokens": 19919,
+      "latency_ms": 470332,
+      "verdict": "CONDITIONAL",
+      "checkpoint_count": 6,
+      "eval_mode": "layoutlmv3",
+      "pipeline": "PDF\u2192render(fitz)\u2192OCR(tesseract)+2Dbbox\u2192LayoutLMv3\u2192token_embeddings\u2192mean_pool"
+    },
+    {
+      "run_id": "RPT-1786703655924",
+      "project_id": "COL.MOD.UK.0009210 -BT WHITEHEAD (M)",
+      "user_id": "u-admin",
+      "timestamp": "2026-08-14 16:11:31",
+      "total_tokens": 9564,
+      "latency_ms": 420197,
+      "verdict": "CONDITIONAL",
+      "checkpoint_count": 6,
+      "eval_mode": "layoutlmv3",
+      "pipeline": "PDF\u2192render(fitz)\u2192OCR(tesseract)+2Dbbox\u2192LayoutLMv3\u2192token_embeddings\u2192mean_pool"
+    },
+    {
+      "run_id": "RPT-1786706006027",
+      "project_id": "COL.MOD.UK.0009210 -BT WHITEHEAD (M)",
+      "user_id": "u-admin",
+      "timestamp": "2026-08-14 16:49:37",
+      "total_tokens": 9572,
+      "latency_ms": 345987,
+      "verdict": "CONDITIONAL",
+      "checkpoint_count": 6,
+      "eval_mode": "layoutlmv3",
+      "pipeline": "PDF\u2192render(fitz)\u2192OCR(tesseract)+2Dbbox\u2192LayoutLMv3\u2192token_embeddings\u2192mean_pool"
+    },
+    {
+      "run_id": "RPT-1786800747185",
+      "project_id": "COL.MOD.UK.0009210 -BT WHITEHEAD (M)",
+      "user_id": "u-admin",
+      "timestamp": "2026-08-15 19:54:03",
+      "verdict": "FAIL",
+      "score": 0.0,
+      "total_tokens": 2320,
+      "pipeline": "neuro_symbolic_langgraph"
+    },
+    {
+      "run_id": "RPT-1786853180550",
+      "project_id": "COL.MOD.UK.0009210 -BT WHITEHEAD (M)",
+      "user_id": "u-admin",
+      "timestamp": "2026-08-16 10:33:08",
+      "verdict": "FAIL",
+      "score": 50.0,
+      "total_tokens": 1997,
+      "pipeline": "neuro_symbolic_langgraph"
+    },
+    {
+      "run_id": "RPT-1786859816801",
+      "project_id": "COL.MOD.UK.0009210 -BT WHITEHEAD (M)",
+      "user_id": "u-admin",
+      "timestamp": "2026-08-16 12:24:56",
+      "verdict": "FAIL",
+      "score": 50.0,
+      "total_tokens": 8697,
+      "pipeline": "neuro_symbolic_langgraph"
+    },
+    {
+      "run_id": "RPT-1786864247217",
+      "project_id": "COL.MOD.UK.0009210 -BT WHITEHEAD (M)",
+      "user_id": "u-admin",
+      "timestamp": "2026-08-16 13:45:19",
+      "verdict": "FAIL",
+      "score": 66.7,
+      "total_tokens": 5962,
+      "pipeline": "neuro_symbolic_langgraph"
+    },
+    {
+      "run_id": "RPT-1786874011269",
+      "project_id": "COL.MOD.UK.0009210 -BT WHITEHEAD (M)",
+      "user_id": "u-admin",
+      "timestamp": "2026-08-16 16:32:56",
+      "verdict": "FAIL",
+      "score": 66.7,
+      "total_tokens": 6324,
+      "pipeline": "neuro_symbolic_langgraph"
+    },
+    {
+      "run_id": "RPT-1786891539354",
+      "project_id": "COL.MOD.UK.0009210 -BT WHITEHEAD (M)",
+      "user_id": "u-admin",
+      "timestamp": "2026-08-16 21:31:05",
+      "verdict": "FAIL",
+      "score": 83.3,
+      "total_tokens": 6040,
+      "pipeline": "neuro_symbolic_langgraph"
+    }
+  ]
+}
